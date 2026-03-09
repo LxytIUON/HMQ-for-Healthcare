@@ -13,7 +13,6 @@ The framework introduces:
 
 - **Hierarchical EHR Encoding**: Dual-attention patch encoder for diagnoses, procedures, and medications with Fastformer-based sequence modeling
 - **Multi-scale Vector Quantization (MSQ)**: Compact representation learning for drugs and diagnoses via residual quantization across multiple scales
-- **Knowledge Transfer**: Pretrained drug embeddings from HMQRec can be transferred to HMQPre for improved disease prediction
 
 ## Project Structure
 
@@ -24,7 +23,6 @@ HMQ-main/
 │       ├── main.py            # Training entry point
 │       ├── trainer.py         # DrugRec trainer
 │       ├── config.yaml        # Configuration
-│       ├── extract_drug_embeddings.py  # Extract drug embeddings from trained model
 │       ├── model/
 │       │   ├── models.py      # DrugRec model
 │       │   ├── base_models.py
@@ -35,7 +33,6 @@ HMQ-main/
 │       ├── main.py            # Training entry point
 │       ├── trainer.py         # DiseasePred trainer
 │       ├── config.yaml        # Configuration
-│       ├── test_pretrained_embeddings.py  # Test fusion strategies
 │       ├── model/
 │       │   ├── models.py      # DiseasePred model
 │       │   ├── base_models.py
@@ -91,56 +88,3 @@ python main.py training.gpu=0 training.epochs=100
 cd HMQPre/src
 python main.py
 ```
-
-### Using Pretrained Drug Embeddings
-
-1. Train HMQRec and obtain a checkpoint
-2. Extract drug embeddings:
-
-```bash
-python HMQRec/src/extract_drug_embeddings.py \
-    --model_path /path/to/checkpoint.model \
-    --data_root /path/to/data/ \
-    --output_path /path/to/drug_emb_final.pkl
-```
-
-3. Enable in HMQPre config:
-```yaml
-model:
-  pretrained_drug_emb:
-    enabled: true
-    path: "/path/to/drug_emb_final.pkl"
-    fusion_mode: "concat"  # or "weighted", "replace"
-    aggregation: "sum"     # or "mean", "attention"
-```
-
-## Configuration
-
-Both modules use [Hydra](https://hydra.cc/) for configuration. Key options:
-
-**HMQRec:**
-- `model.vq.enabled` - Enable drug multi-scale quantization
-- `model.use_1d_vq` - Use 1D or 2D vector quantization
-- `model.sequence.use_fastformer` - Use Fastformer for sequence encoding
-
-**HMQPre:**
-- `model.pretrained_drug_emb.*` - Pretrained embedding settings
-- `model.use_diag_vq` - Diagnosis multi-scale quantization
-- `model.use_graph_enhance` - Graph enhancement for diagnoses
-
-## Citation
-
-If you use this code in your research, please cite our paper:
-
-```bibtex
-@article{hmq2025,
-  title   = {Hierarchical EHR Encoding and Multi-scale Quantization for Healthcare Predictions},
-  author  = {},
-  journal = {},
-  year    = {2025}
-}
-```
-
-## License
-
-[Specify your license here]
