@@ -1,0 +1,177 @@
+
+project:
+  name: HMQPre
+  task: MIII  # MIII or MIV
+
+data:
+  name: mimic3
+  root: /home/lxy/HC/HMQ/data/mimic3/ready/
+  log_dir: /home/lxy/HC/HMQ/HMQPre/log/mimic3/
+
+paths:
+  root: ${data.root}
+  log_dir: ${data.log_dir}
+
+model:
+  name: DiseasePred
+  embed_dim: 64
+  
+  ehr:
+    use_attention: true
+    patch_encoder: attn #medical_sparse # transformer, fastformerattn  #gated_residual #
+    inter_model: transformer  # transformer, fastformer
+    patch_encoder_params:
+      medical_sparse:
+        num_heads: 2
+        sparsity_ratio: 0.3
+      gated_residual:
+        num_heads: 2
+        complexity_threshold: 0.5
+  
+  sequence:
+    use_fastformer: true
+  
+  memory:
+  
+  topk: 20
+  use_new_diag_head: true
+  logit_temperature: 1.0
+  
+  use_cooccur_classifier: false
+  cooccur_classifier:
+    temperature_init: 1.0
+    gnn_layers: 2
+    know_mask_rate: 0.0
+  
+  use_enhanced_query: false
+  
+  diag_vq:
+    enabled: false
+    Cq: 32
+    Vq: 64
+    Vq_common: 128
+    Vq_rare: 64
+    num_scales: 4
+    using_znorm: true
+    beta: 0.25
+    dropout: 0.1
+    use_layer_norm: true
+    residual_scale: 0.5
+    rare_threshold: 0.8
+    rare_loss_weight: 2.0
+    min_cooccur: 2
+    vq_rate: 0.1
+    
+    use_dynamic_beta: false
+    beta_warmup_epochs: 10
+    beta_min: 0.1
+    beta_max: 1.0
+    beta_usage_factor: 0.5
+    
+    use_adaptive_vq_weight: false
+    adaptive_factor: 0.5
+    recon_weight: 1.0
+    codebook_weight: 1.0
+    commit_weight: 1.0
+    
+    use_learnable_residual: false
+    use_gated_residual: false
+    
+    use_ema_codebook: false
+    ema_decay: 0.99
+    use_frequency_weighted_ema: false
+    
+    use_dead_codebook_revival: false
+    dead_codebook_threshold: 300
+    
+    use_adaptive_scales: false
+    scale_codebook_sizes: []
+    
+    use_learnable_rare_threshold: false
+    multi_level_rare: false
+  
+  use_diag_vq: false
+  use_conditional_vq: false
+  use_graph_enhance: false
+  graph_num_layers: 2
+  
+  use_rare_bce: false
+  rare_bce_weight: 2.0
+  use_rare_oversample: false
+  rare_oversample_mult: 2
+  
+  pretrained_drug_emb:
+    enabled: true
+    path: "/home/lxy/HC/HMQ/HMQPre/pretrained_embeddings/drug_emb_final.pkl"
+    fusion_mode: "concat"
+    freeze: false
+    weight: 0.7
+    aggregation: "sum"
+
+training:
+  seed: 2026
+  use_cuda: true
+  gpu: "5"
+  epochs: 100
+  batch_size: 32
+  lr: 3e-5
+  weight_decay: 0.0
+  
+  ratio: 0.6667  # train/test split
+  hist: 3
+  
+  grad_clip: 1.0
+  enable_grad_check: true
+  
+  lr_schedule:
+    warmup_epochs: 10
+    warmup_ratio: 0.1
+    min_lr: 1e-6
+    scheduler: cosine  # cosine, step, plateau
+
+wandb:
+  enabled: true
+  project: HMQPre
+  entity: null
+  mode: online  # online, offline, disabled
+  save_code: true
+  resume: allow  # allow, must, never
+  tags: []
+  notes: ""
+  dir: /home/lxy/HC/HMQ
+  
+  log_config: true
+  log_model: false
+  watch_model: false
+
+experiment:
+  name: ${project.name}_${model.name}_${training.lr}_${now:%Y%m%d_%H%M%S}
+  tags: []
+  notes: ""
+
+hydra:
+  run:
+    dir: /home/lxy/HC/HMQ/outputs/${experiment.name}/
+  job:
+    chdir: false
+  job_logging:
+    version: 1
+    formatters:
+      simple:
+        format: '[%(levelname)s] %(message)s'
+    handlers:
+      console:
+        class: logging.StreamHandler
+        formatter: simple
+        stream: ext://sys.stdout
+      file:
+        class: logging.FileHandler
+        formatter: simple
+        filename: main.log
+        mode: w
+    root:
+      handlers: [console, file]
+      level: INFO
+    disable_existing_loggers: false
+
+

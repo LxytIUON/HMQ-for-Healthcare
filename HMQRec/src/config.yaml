@@ -1,0 +1,119 @@
+
+project:
+  name: HMQRec
+  task: MIII  # MIII or MIV
+
+data:
+  name: mimic3
+  root: /home/lxy/HC/HMQ/data/mimic3/ready/
+  log_dir: /home/lxy/HC/HMQ/HMQRec/log/mimic3/
+  ratio: 0.6667  # train/test split
+
+paths:
+  root: ${data.root}
+  log_dir: ${data.log_dir}
+
+model:
+  name: DrugRec
+  embed_dim: 64
+  ehr:
+    use_attention: true
+    patch_encoder: attn #gated_residual #medical_sparse #
+    inter_model: transformer
+    patch_encoder_params:
+      medical_sparse:
+        num_heads: 2
+        sparsity_ratio: 0.3
+      gated_residual:
+        num_heads: 2
+        complexity_threshold: 0.5
+  sequence:
+    use_fastformer: true
+  vq:
+    enabled: true
+    patch:
+    - 1
+    - 4
+    - 16
+    - 64
+    Cq: 16
+    Vq: 64
+    znorm: false
+    beta: 0.25
+    rate: 0.05
+    warmup: 1
+    freeze_after_epochs: 10
+    replace_with_simple_after_epochs: -1
+    use_simple_encoder: false
+    decay_after_epochs: 5
+    adaptive_weight: true
+  memory:
+    use_history_query: false
+  use_1d_vq: true
+  vq_1d_num_scales: 4
+  vq_1d_dropout: 0.1
+  vq_1d_use_layer_norm: true
+  vq_1d_residual_scale: 0.5
+
+training:
+  seed: 2026
+  use_cuda: true
+  gpu: '6'
+  epochs: 100
+  batch_size: 32
+  lr: 0.00007
+  weight_decay: 0
+  hist: 3
+  grad_clip: 1.0
+  enable_grad_check: true
+  ratio: 0.6666666666666666
+  ddi_target: 0.06
+  kp: 0.08
+  use_amp: false
+  use_torch_compile: false
+
+wandb:
+  enabled: true
+  project: HMQRec
+  entity: null
+  mode: online  # online, offline, disabled
+  save_code: true
+  resume: allow  # allow, must, never
+  tags: []
+  notes: ""
+  dir: /home/lxy/HC/HMQ
+  log_config: true
+  log_model: false
+  watch_model: true
+
+experiment:
+  name: ${project.name}_${model.name}_${now:%Y%m%d_%H%M%S}
+  tags: []
+  notes: ""
+
+hydra:
+  run:
+    dir: /home/lxy/HC/HMQ/outputs/${experiment.name}/
+  job:
+    chdir: false
+  job_logging:
+    version: 1
+    formatters:
+      simple:
+        format: '[%(levelname)s] %(message)s'
+    handlers:
+      console:
+        class: logging.StreamHandler
+        formatter: simple
+        stream: ext://sys.stdout
+      file:
+        class: logging.FileHandler
+        formatter: simple
+        filename: main.log
+        mode: w
+    root:
+      handlers: [console, file]
+      level: INFO
+    disable_existing_loggers: false
+
+

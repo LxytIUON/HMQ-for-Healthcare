@@ -1,0 +1,61 @@
+# 忽略日志目录
+data/
+HMQPre/log/
+HMQRec/log/
+
+# Hydra 输出目录（实验运行结果）
+outputs/
+
+# Wandb 本地文件
+wandb/
+.wandb/
+HMQRec/src/wandb/
+HMQPre/src/wandb/
+
+# Python 相关
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# 虚拟环境
+env/
+venv/
+.venv/
+conda-env/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.log
+
+# 敏感信息
+git.txt
+*.key
+*.pem
+.env
+.env.local
+
+# 模型检查点（如果文件很大）
+*.pt
+*.pth
+*.ckpt
+!**/test_*.pt
+!**/test_*.pth
