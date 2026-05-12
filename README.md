@@ -1,6 +1,6 @@
-# Hierarchical EHR Encoding and Multi-scale Quantization for Healthcare Predictions
+# Semantic Matching with Multi-scale Discrete Representations for Healthcare Prediction
 
-Official implementation of **Hierarchical EHR Encoding and Multi-scale Quantization for Healthcare Predictions**.
+Official implementation of **Semantic Matching with Multi-scale Discrete Representations for Healthcare Prediction**.
 
 This repository provides the code for two healthcare prediction tasks:
 
